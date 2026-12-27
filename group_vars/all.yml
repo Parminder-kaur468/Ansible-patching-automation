@@ -1,0 +1,9 @@
+---
+# Safe defaults. Override only for an approved maintenance window.
+patching_enabled: false
+patch_security_only: true
+patch_reboot_approved: false
+min_root_free_mb: 1024
+
+# Keep rolling batches small to reduce service impact.
+patch_serial: 1
