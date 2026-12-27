@@ -1,0 +1,35 @@
+---
+- name: Validate Linux hosts after patching
+  hosts: linux
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Check failed systemd services
+      ansible.builtin.command: systemctl --failed --no-legend
+      register: failed_services
+      changed_when: false
+      failed_when: false
+      when: ansible_service_mgr == 'systemd'
+
+    - name: Display running kernel
+      ansible.builtin.debug:
+        msg: "Running kernel on {{ inventory_hostname }}: {{ ansible_kernel }}"
+
+    - name: Check root filesystem space
+      ansible.builtin.command: df -h /
+      register: root_filesystem
+      changed_when: false
+
+    - name: Display filesystem status
+      ansible.builtin.debug:
+        var: root_filesystem.stdout_lines
+
+    - name: Fail if systemd reports failed services
+      ansible.builtin.assert:
+        that:
+          - failed_services.stdout | trim == ''
+        fail_msg: "One or more systemd services are failed. Review: {{ failed_services.stdout }}"
+      when: ansible_service_mgr == 'systemd'
