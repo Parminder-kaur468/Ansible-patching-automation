@@ -25,6 +25,10 @@
       register: debian_reboot_marker
       when: ansible_os_family == 'Debian'
 
+    - name: Gather installed package facts for reboot-tool detection
+      ansible.builtin.package_facts:
+        manager: auto
+
     - name: Check RHEL-family reboot requirement when needs-restarting is installed
       ansible.builtin.command: needs-restarting -r
       register: rhel_reboot_check
