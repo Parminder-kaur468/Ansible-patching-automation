@@ -1,0 +1,5 @@
+---
+# No third-party roles are required by the current project.
+# Keep this file for future pinned, reviewed dependencies.
+collections: []
+roles: []
