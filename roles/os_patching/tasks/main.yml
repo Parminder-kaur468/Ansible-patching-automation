@@ -1,0 +1,15 @@
+---
+- name: Refresh DNF metadata and apply approved RHEL-family updates
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    update_cache: true
+    security: "{{ patch_security_only | bool }}"
+  when: ansible_os_family == 'RedHat'
+
+- name: Refresh APT cache and apply Debian-family updates
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: safe
+  when: ansible_os_family == 'Debian'
