@@ -1,0 +1,42 @@
+---
+- name: Linux patching readiness checks
+  hosts: linux
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Display host and operating system
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} | {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Confirm supported operating system family
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family in ['RedHat', 'Debian']
+        fail_msg: "Unsupported OS family: {{ ansible_os_family }}"
+
+    - name: Calculate free space on root filesystem in MB
+      ansible.builtin.set_fact:
+        root_free_mb: >-
+          {{ (ansible_mounts
+              | selectattr('mount', 'equalto', '/')
+              | map(attribute='size_available')
+              | first
+              | default(0) | int) // 1048576 }}
+
+    - name: Require minimum free space
+      ansible.builtin.assert:
+        that:
+          - root_free_mb | int >= min_root_free_mb | int
+        fail_msg: "Root filesystem has {{ root_free_mb }} MB free; minimum is {{ min_root_free_mb }} MB."
+
+    - name: Check package manager availability
+      ansible.builtin.command:
+        argv:
+          - sh
+          - -c
+          - "command -v dnf || command -v apt-get"
+      changed_when: false
+
+    - name: Report readiness
+      ansible.builtin.debug:
+        msg: "Pre-checks passed for {{ inventory_hostname }} (root free: {{ root_free_mb }} MB)."
