@@ -1,0 +1,23 @@
+# Secrets and credentials
+*.pem
+*.key
+.vault_pass
+vault-password*
+.env
+
+# Ansible runtime files
+*.retry
+.retry/
+*.log
+*.log.*
+
+# Generated reports and temporary files
+reports/
+tmp/
+*.tar
+*.tar.gz
+
+# Editor/OS files
+.DS_Store
+.vscode/
+.idea/
